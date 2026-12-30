@@ -13,6 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +46,6 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.FolderPlus
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Notes
@@ -56,6 +56,7 @@ import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.ViewList
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -132,6 +133,7 @@ private data class Entry(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun ZennManager() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("zenn_manager_prefs", 0) }
@@ -325,7 +327,7 @@ private fun ZennManager() {
                     }
                 )
             } else if (page == "Analyze") {
-                AnalyzerPage(File(Environment.getExternalStorageDirectory().absolutePath).listFiles().orEmpty())
+                AnalyzerPage(File(Environment.getExternalStorageDirectory().absolutePath).listFiles().orEmpty().toList())
             } else {
                 if (page == "Files" && path == Environment.getExternalStorageDirectory().absolutePath) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -426,7 +428,7 @@ private fun ZennManager() {
                 }
                 if (page == "Files" || page == "SAF") {
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        TextButton(onClick = { dialog = "folder"; dialogValue = "" }) { Icon(Icons.Rounded.FolderPlus, null); Text(" New folder") }
+                        TextButton(onClick = { dialog = "folder"; dialogValue = "" }) { Icon(Icons.Rounded.FolderOpen, null); Text(" New folder") }
                         TextButton(onClick = { dialog = "file"; dialogValue = "" }) { Icon(Icons.Rounded.Description, null); Text(" New file") }
                         TextButton(onClick = { sort = listOf("Name", "Size", "Date", "Type")[(listOf("Name", "Size", "Date", "Type").indexOf(sort) + 1) % 4] }) {
                             Text("Sort: $sort")
@@ -538,6 +540,7 @@ private fun ZennManager() {
 }
 
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 private fun EntryCard(
     entry: Entry, selected: Boolean, favorite: Boolean, grid: Boolean,
     onClick: () -> Unit, onLong: () -> Unit, onFavorite: () -> Unit, onMore: () -> Unit
